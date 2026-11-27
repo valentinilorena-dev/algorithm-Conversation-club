@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media &amp; Music · B2–C1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141326;color:#fff8ec;font:1rem/1.55 system-ui,sans-serif}
+main{width:min(100% - 2rem,62rem);margin:clamp(1.5rem,6vw,5rem) auto 2rem}
+.eyebrow,footer{color:#c9c0dd;font-size:.9rem}
+h1{font-size:clamp(2.3rem,7vw,5rem);line-height:1;margin:.4em 0 .2em;letter-spacing:-.055em}
+.lead{font-size:clamp(1.05rem,2.6vw,1.45rem);color:#eadcfb;margin:.75rem 0 2rem}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.45rem,1.5vw,1rem)}
+button,summary{cursor:pointer;font:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.tile{aspect-ratio:1.55;border:2px solid transparent;border-radius:1rem;background:#d7bafa;color:#241335;font-size:clamp(1.85rem,5.8vw,4.3rem);font-weight:850;line-height:1}
+.tile:nth-child(3n+2){background:#f9cc87}
+.tile:nth-child(3n){background:#a8e3d3}
+.tile:hover{border-color:#fff}
+.tile.used{background:#302b49;color:#e8def7;font-size:clamp(1.55rem,4.8vw,3.2rem)}
+.tile small{display:block;font-size:.65rem;font-weight:650}
+.control{padding:.55rem .85rem;border:1px solid #a397ba;border-radius:.6rem;background:#302b49;color:#fff}
+details{margin-top:1rem;border-top:1px solid #4e4567;padding-top:.8rem}
+details p,details ul{max-width:70ch}
+dialog{width:min(92vw,45rem);max-height:88dvh;padding:clamp(1rem,4vw,2.5rem);border:1px solid #b48bdf;border-radius:1.25rem;background:#25203b;color:#fff8ec}
+dialog::backdrop{background:#0e0b1bd9}
+dialog h2{font-size:clamp(1.4rem,4vw,2.5rem);line-height:1.2}
+dialog p{color:#ebd9ff}
+footer{margin-top:2rem}
+@media(max-width:460px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Smooth Talkers · Conversation Club · B2–C1</div>
+<h1>Social Media &amp; Music</h1>
+<p class="lead">If an algorithm introduces you to music you genuinely love, whose taste is it?</p>
+</header>
+<p>Pick four to six cards. Explain your view, give an example and ask a follow-up question.</p>
+<div class="toolbar"><span id="progress" role="status">0 of 12 opened</span><button class="control" id="reset" type="button">Reset board</button></div>
+<section class="grid" id="board" aria-label="Choose a conversation card"></section>
+<details>
+<summary>Words for the discussion</summary>
+<ul>
+<li><strong>grow on someone</strong> — gradually become more appealing</li>
+<li><strong>come across an artist</strong> — discover an artist by chance</li>
+<li><strong>shape your taste</strong> — influence what you like</li>
+<li><strong>repeated exposure</strong> — hearing or seeing something many times</li>
+<li><strong>take a chance on</strong> — try something with an uncertain outcome</li>
+<li><strong>cater to an audience</strong> — give an audience what it wants</li>
+</ul>
+</details>
+<details>
+<summary>Final challenge · Design a playlist</summary>
+<p>In pairs, design a 10-track playlist for someone who wants to discover new music. Decide how many tracks should fit their existing taste, how many should come from unfamiliar artists or genres, and who gets to choose them. You have three minutes to agree.</p>
+<p>Your playlist gets fewer clicks than the old one, but some listeners say it helped them discover artists they now love. Would you keep it? How would you measure success?</p>
+</details>
+<footer>Created by Ximena &amp; Lore · Smooth Talkers</footer>
+</main>
+<dialog id="card" aria-labelledby="question">
+<div class="eyebrow" id="card-label"></div>
+<h2 id="question"></h2>
+<p id="follow-up"></p>
+<form method="dialog"><button class="control" autofocus>Back to the board</button></form>
+</dialog>
+<script>
+const questions = [
+  ["Think of a song that grew on you. What changed between the first listen and the moment you started to like it?", "Could simply hearing it again have made the difference?"],
+  ["If an app keeps playing songs that sound like your favourites, is it helping you develop your taste or keeping it where it already is?", "What would a genuinely surprising recommendation sound like?"],
+  ["Would the same song feel different if a close friend recommended it, it came up on autoplay, or you heard it live?", "Which would make you most likely to give the artist a second listen?"],
+  ["Imagine a musician you love rewrites a chorus to make it work better in a 15-second clip. When is that smart promotion, and when does it begin to shape the music itself?", "Would it matter if you preferred the new chorus?"],
+  ["You know a song’s chorus from dozens of videos, but you’ve never heard the whole track. In what sense have you discovered the song?", "What would make you look up the full version?"],
+  ["If your feed switched to someone else’s for a month, what part of your music taste might change? What would stay the same?", "Whose feed would challenge your taste the most?"],
+  ["Two unknown artists release equally good songs. One fits into popular playlists. The other is hard to categorise. What would help the second artist find an audience?", "What role could listeners play in that discovery?"],
+  ["If a platform knows you usually skip unfamiliar music, should it respect that preference or occasionally challenge it?", "How often would you welcome a surprise?"],
+  ["A song you love goes viral and becomes associated with a meme. Can that change what the song means to you?", "Can you think of a song whose meaning changed because of where you heard it?"],
+  ["Can personalised feeds make people feel they have individual tastes while guiding them towards the same artists?", "What evidence would help you decide?"],
+  ["What would count as evidence that a platform had changed your taste?", "Would listening more often be enough, or would you look for something else?"],
+  ["If you could add one button to a music app to change how you discover songs, what would it do?", "When would you actually use it?"]
+];
+
+const board = document.getElementById('board');
+const card = document.getElementById('card');
+const progress = document.getElementById('progress');
+const opened = new Set();
+let selectedTile;
+
+function updateTile(tile, number, used) {
+  tile.classList.toggle('used', used);
+  tile.setAttribute('aria-label', 'Card ' + number + (used ? ', already opened' : ''));
+  tile.querySelector('small').hidden = !used;
+}
+
+function updateProgress() {
+  progress.textContent = opened.size + ' of ' + questions.length + ' opened';
+}
+
+questions.forEach(([question, followUp], index) => {
+  const number = index + 1;
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.className = 'tile';
+  tile.textContent = number;
+  const status = document.createElement('small');
+  status.textContent = 'Opened';
+  tile.append(status);
+  updateTile(tile, number, false);
+  tile.addEventListener('click', () => {
+    selectedTile = tile;
+    document.getElementById('card-label').textContent = 'Card ' + number;
+    document.getElementById('question').textContent = question;
+    document.getElementById('follow-up').textContent = followUp;
+    card.showModal();
+    opened.add(number);
+    updateTile(tile, number, true);
+    updateProgress();
+  });
+  board.append(tile);
+});
+
+card.addEventListener('close', () => selectedTile.focus());
+document.getElementById('reset').addEventListener('click', () => {
+  opened.clear();
+  Array.from(board.children).forEach((tile, index) => updateTile(tile, index + 1, false));
+  updateProgress();
+  board.firstElementChild.focus();
+});
+</script>
+</body>
+</html>
